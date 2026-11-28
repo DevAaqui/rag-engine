@@ -1,0 +1,23 @@
+Performance Tuning Guide
+
+This guide collects practical tuning advice for BrindleDB clusters under heavy load.
+
+Bloom filters
+
+Every SSTable carries a bloom filter so that point lookups can skip files that cannot contain the key. The default of 10 bits per key gives a false-positive rate of roughly 1 percent. Increasing it to 16 bits per key lowers the false-positive rate to about 0.05 percent at the cost of more memory.
+
+Compaction throttling
+
+Compaction competes with foreground traffic for disk bandwidth. The compaction_rate_limit_mb setting caps compaction I/O and defaults to 100 MB per second. If write stalls appear during traffic peaks, raise the limit so compaction can keep up; if read latency spikes during compaction, lower it.
+
+Batching writes
+
+Grouping writes into batches amortizes WAL syncs and network round trips. A single batch may contain at most 1,000 operations or 4 MB of data, whichever limit is reached first. Batches are atomic within a shard but not across shards.
+
+Hot keys
+
+A single very popular key concentrates load on one shard leader. Mitigations include client-side caching, enabling follower reads for that key range, or splitting the logical value across several physical keys with a random suffix.
+
+Monitoring
+
+Watch the level-0 file count, pending compaction bytes and WAL sync latency. A steadily rising level-0 file count is the earliest warning sign that compaction is falling behind.

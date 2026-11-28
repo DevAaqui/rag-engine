@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Backup and Restore</title>
+  <meta name="description" content="How to back up and restore a BrindleDB cluster.">
+  <style>body { font-family: sans-serif; }</style>
+  <script>console.log("docs analytics placeholder");</script>
+</head>
+<body>
+  <nav><a href="/">Docs home</a> | <a href="/ops">Operations</a></nav>
+  <main>
+    <h1>Backup and Restore</h1>
+    <p>BrindleDB supports online backups, so a cluster keeps serving reads and writes while a backup runs. Start a backup with the <code>brindle backup create</code> command and point it at an object storage bucket.</p>
+
+    <h2>Incremental backups</h2>
+    <p>Because SSTables are immutable, backups are incremental by design. Each backup records a manifest of the SSTables it contains, and the next backup only uploads SSTables that are not already present in the bucket. Incremental backups were introduced in version 2.2.</p>
+
+    <h2>Retention</h2>
+    <p>Old backups are pruned automatically. The default retention period is 7 days, configurable with the <code>backup_retention_days</code> setting. An SSTable is deleted from the bucket only when no retained backup manifest references it.</p>
+
+    <h2>Restoring</h2>
+    <ol>
+      <li>Stop all nodes in the target cluster.</li>
+      <li>Run <code>brindle backup restore</code> with the backup identifier.</li>
+      <li>Start the nodes; each shard elects a new leader automatically.</li>
+    </ol>
+
+    <h2>Point-in-time recovery</h2>
+    <p>Point-in-time recovery requires WAL archiving to be enabled. With archiving on, archived WAL segments are replayed on top of the most recent backup to reach any moment inside the retention window.</p>
+  </main>
+  <footer>BrindleDB documentation (fictional sample corpus)</footer>
+</body>
+</html>
