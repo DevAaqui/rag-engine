@@ -57,6 +57,8 @@ flowchart LR
     G --> EV[Eval: recall@k · MRR · nDCG<br/>faithfulness · answer relevance]
 ```
 
+For component interfaces, sequence diagrams, on-disk layout, design decisions and the production-scaling path, see **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
+
 ## Quickstart
 
 Requires [uv](https://docs.astral.sh/uv/) and Python 3.11+.
